@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- Headless version of the three launch files of the README: Gazebo without its window, the
+     semantic mapping without RViz, and the planner through docker/ablation_node.py. -->
+<launch>
+  <arg name="out_dir"/>
+  <arg name="plants" default="3,4,5,6,7,8"/>
+  <arg name="methods" default="OSAMCEP"/>
+  <arg name="poses" default="0"/>
+  <arg name="noise" default="false"/>
+
+  <include file="$(find nbv_planning)/launch/gazebo_environment.launch">
+    <arg name="gui" value="false"/>
+  </include>
+
+  <!-- As in semantic_octomap_evaluation.launch -->
+  <rosparam file="$(find semantic_octomap)/params/semantic_cloud_evaluation_gazebo.yaml" command="load"/>
+  <rosparam file="$(find semantic_octomap)/params/semantic_labels.yaml" command="load"/>
+  <rosparam file="$(find semantic_octomap)/params/octomap_generator_evaluation_gazebo.yaml" command="load"/>
+  <param name="/octomap/save_path" value="$(arg out_dir)/"/>
+  <node pkg="semantic_octomap" type="semantic_sensor_node.py" name="semantic_cloud"/>
+  <node pkg="semantic_octomap" type="semantic_octomap" name="semantic_octomap"/>
+
+  <!-- As in nbv_planning.launch -->
+  <rosparam file="$(find nbv_planning)/params/params.yaml" command="load"/>
+  <param name="/data_dir" value="$(find nbv_planning)/data"/>
+  <param name="/add_seg_noise" value="$(arg noise)" type="bool"/>
+  <node pkg="nbv_planning" type="ablation_node.py" name="nbv_planner" output="screen" required="true">
+    <param name="plants" value="$(arg plants)" type="str"/>
+    <param name="methods" value="$(arg methods)" type="str"/>
+    <param name="poses" value="$(arg poses)" type="str"/>
+  </node>
+</launch>
